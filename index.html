@@ -1,8 +1,8 @@
- <!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="UTF-8">
-<title>☠️ NIGHTMARE PROTOCOL ☠️</title>
+<title>☠️ FINAL NIGHTMARE ☠️</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,149 +21,135 @@ body{
   white-space:pre-wrap;
   font-size:14px;
 }
-.alert{color:#ff2222;font-weight:bold;animation:blink .6s infinite}
+.alert{color:#ff0000;font-weight:bold;animation:blink .5s infinite}
 @keyframes blink{50%{opacity:0}}
-.shake{animation:shake .12s infinite}
+.shake{animation:shake .1s infinite}
 @keyframes shake{
-  0%{transform:translate(2px,1px)}
+  0%{transform:translate(2px,2px)}
   25%{transform:translate(-2px,2px)}
   50%{transform:translate(2px,-2px)}
-  75%{transform:translate(-2px,-1px)}
+  75%{transform:translate(-2px,-2px)}
 }
-.full{
-  position:fixed;inset:0;
+.lock{
+  position:fixed;
+  inset:0;
   background:black;
+  color:#ff0000;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:42px;
-  letter-spacing:3px;
+  text-align:center;
+  font-size:36px;
   z-index:9;
-  animation:blink .8s infinite;
+  animation:blink .7s infinite;
 }
-.red{color:#ff2222}
-.green{color:#00ff00}
 </style>
 </head>
 
-<body onclick="INIT()">
+<body onclick="START()">
 
 <canvas id="matrix"></canvas>
 <div id="terminal">
-CLICK TO INITIATE NIGHTMARE PROTOCOL ☠️
+CLICK TO INITIATE FINAL NIGHTMARE ☠️
 </div>
 
 <script>
-/* MATRIX RAIN */
-const canvas=document.getElementById("matrix");
-const ctx=canvas.getContext("2d");
-canvas.width=innerWidth;
-canvas.height=innerHeight;
-
-const chars="01ABCDEFGHIJKLMNOPQRSTUVWXYZ☠️💀#$%";
-const size=14;
-const cols=canvas.width/size;
+// ================= MATRIX =================
+const c=document.getElementById("matrix"),ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+const chars="01☠️💀#@$%";
+const fs=14, cols=c.width/fs;
 const drops=Array(Math.floor(cols)).fill(1);
 
 setInterval(()=>{
-  ctx.fillStyle="rgba(0,0,0,.06)";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle="#00ff00";
-  ctx.font=size+"px monospace";
-  drops.forEach((y,i)=>{
-    ctx.fillText(chars[Math.random()*chars.length|0],i*size,y*size);
-    drops[i]=y*size>canvas.height&&Math.random()>.95?0:y+1;
-  });
-},45);
+ ctx.fillStyle="rgba(0,0,0,.08)";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#00ff00";
+ ctx.font=fs+"px monospace";
+ drops.forEach((y,i)=>{
+  ctx.fillText(chars[Math.random()*chars.length|0],i*fs,y*fs);
+  drops[i]=y*fs>c.height&&Math.random()>.95?0:y+1;
+ });
+},40);
 
-/* AUDIO (CREEPY + HARSH) */
+// ================= AUDIO =================
 let A;
-function harsh(freq=300){
-  const o=A.createOscillator(), g=A.createGain(), d=A.createWaveShaper();
-  d.curve=new Float32Array([-1,1,-1,1]);
-  o.type="sawtooth"; o.frequency.value=freq;
-  g.gain.value=.1;
-  o.connect(d); d.connect(g); g.connect(A.destination);
-  o.start(); o.stop(A.currentTime+.12);
+function horror(freq=120){
+ const o=A.createOscillator(), g=A.createGain();
+ o.type="sawtooth"; o.frequency.value=freq+Math.random()*50;
+ g.gain.value=.12;
+ o.connect(g); g.connect(A.destination);
+ o.start(); o.stop(A.currentTime+.15);
 }
-function lowWhisper(){
-  const o=A.createOscillator(), g=A.createGain();
-  o.type="triangle"; o.frequency.value=55;
-  g.gain.value=.05;
-  o.connect(g); g.connect(A.destination);
-  o.start(); o.stop(A.currentTime+1.4);
+function heartbeat(){
+ setInterval(()=>horror(90),700);
 }
 
-/* TERMINAL */
+// ================= TERMINAL =================
 const T=document.getElementById("terminal");
 function type(t,i=0){
-  if(i<t.length){
-    T.innerHTML+=t[i];
-    harsh(300+Math.random()*200);
-    setTimeout(()=>type(t,i+1),18);
-  }
+ if(i<t.length){
+  T.innerHTML+=t[i];
+  horror(300);
+  setTimeout(()=>type(t,i+1),18);
+ }
 }
 
-const SKULL=`
+const BANNER=`
 ☠️☠️☠️☠️☠️☠️☠️☠️☠️☠️☠️
-☠️  NIGHTMARE ACTIVE  ☠️
-☠️ SYSTEM OVERRIDDEN  ☠️
+☠️   FINAL NIGHTMARE   ☠️
+☠️  SYSTEM OVERRIDDEN ☠️
 ☠️☠️☠️☠️☠️☠️☠️☠️☠️☠️☠️
 `;
 
-function INIT(){
-  document.body.onclick=null;
-  A=new (window.AudioContext||webkitAudioContext)();
-  T.innerHTML=SKULL+"\n";
-  if(navigator.vibrate) navigator.vibrate([300,200,300,200,600]);
-  sequence();
+function START(){
+ document.body.onclick=null;
+ A=new (window.AudioContext||webkitAudioContext)();
+ T.innerHTML=BANNER+"\n";
+ loopVibration();
+ heartbeat();
+ nightmareLoop();
 }
 
-/* SEQUENCE */
-function sequence(){
-  const logs=[
-    "[+] Initializing shadow kernel...",
-    "[+] Breaching security layers...",
-    "[!] DATA HACKED ☠️",
-    "[+] Extracting files | users | keys",
-    "[+] Connecting to DARK WEB...",
-    "[+] DARK WEB CONNECTED ☠️",
-    "[!] TRACE DISABLED",
-    "[!] SELF-DESTRUCTION ARMED",
-  ];
-  logs.forEach((l,i)=>setTimeout(()=>type(l+"\n"),i*1000));
-  setTimeout(crack,9000);
+// ================= VIBRATION LOOP =================
+function loopVibration(){
+ if(navigator.vibrate){
+  setInterval(()=>navigator.vibrate([400,200,400,200,600]),1500);
+ }
 }
 
-function crack(){
-  T.classList.add("alert","shake");
-  let h=setInterval(()=>{
-    T.innerHTML+="☠️ DECRYPTING: "+
-      Math.random().toString(36).slice(2,10).toUpperCase()+"\n";
-    T.scrollTop=99999;
-  },200);
-  setTimeout(()=>{clearInterval(h); lowWhisper(); countdown(6);},5000);
+// ================= NIGHTMARE LOOP =================
+function nightmareLoop(){
+ T.classList.add("alert","shake");
+ const lines=[
+  "☠️ YOUR SYSTEM IS HACKED ☠️",
+  "☠️ DATA BREACH DETECTED",
+  "☠️ IP ADDRESS TRACED",
+  "☠️ LOCATION IDENTIFIED",
+  "☠️ DEVICE ACCESS OVERRIDDEN",
+  "☠️ YOU CANNOT ESCAPE",
+  "☠️ SELF DESTRUCTION ACTIVE",
+  "☠️ YOUR DEVICE IS LOCKED ☠️"
+ ];
+
+ let i=0;
+ setInterval(()=>{
+  type(lines[i%lines.length]+"\n");
+  i++;
+  T.scrollTop=99999;
+ },900);
+
+ setTimeout(lockScreen,12000);
 }
 
-function countdown(t){
-  let i=setInterval(()=>{
-    T.innerHTML+="⚠ SELF DESTRUCT IN "+t+"...\n";
-    t--;
-    if(t<0){clearInterval(i); finale();}
-  },1000);
-}
-
-function finale(){
-  const f=document.createElement("div");
-  f.className="full red";
-  f.innerHTML="☠️ SYSTEM DESTROYED ☠️";
-  document.body.appendChild(f);
-  setTimeout(()=>{
-    f.className="full green";
-    f.innerHTML="ACCESS GRANTED ☠️";
-  },3000);
+// ================= LOCK SCREEN =================
+function lockScreen(){
+ const L=document.createElement("div");
+ L.className="lock";
+ L.innerHTML="☠️ DEVICE LOCKED ☠️<br><br>NO ESCAPE";
+ document.body.appendChild(L);
 }
 </script>
 
 </body>
-</html>
+</html> 
